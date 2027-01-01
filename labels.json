@@ -1,8 +1,9 @@
 {
-  "leap_smash": "Passed AI check",
-  "flying_kick": "Passed AI check",
-  "big_swing": "Passed AI check",
-  "spin_slash": "Passed AI check",
-  "rising_uppercut": "Passed AI check",
-  "throw": "Passed AI check"
+  "punch_combo": "Draft",
+  "flying_kick": "Draft",
+  "leap_smash": "Draft",
+  "big_swing": "Draft",
+  "spin_slash": "Draft",
+  "rising_uppercut": "Draft",
+  "throw": "Draft"
 }

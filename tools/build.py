@@ -38,8 +38,8 @@ def pose(name, p, r, inner=""):
 
 
 def sequence(mv):
-    """30 keyframes a second plus one on every event, straight lines between them."""
-    d = mv.data; n = round(mv.length*30); times = {round(min(i/30, mv.length), 4) for i in range(n+1)} | {round(mv.length, 4)}
+    """60 keyframes a second plus one on every event, straight lines between them."""
+    d = mv.data; n = round(mv.length*60); times = {round(min(i/60, mv.length), 4) for i in range(n+1)} | {round(mv.length, 4)}
     events = d.get("events", [])
     times = sorted(t for t in times if all(abs(t-e[0]) > .008 for e in events) or t in (0, round(mv.length, 4)))
     times = sorted(set(times) | {round(e[0], 4) for e in events}); out = ""
@@ -88,7 +88,7 @@ def main():
     seqs, mods = "", ""
     for name, mv in moves:
         q = sequence(mv); seqs += q; (out/f"{name}.rbxmx").write_text(file(q), newline="\n")
-        data = {k: v for k, v in mv.data.items() if k not in ("camera", "prop", "format", "slides")}
+        data = {k: v for k, v in mv.data.items() if k not in ("camera", "prop", "format", "slides", "target", "trail")}
         mods += module(name, f'-- {mv.data["name"]} by {mv.data["by"]}. MIT licence.\nreturn {lua(data)}\n')
     player = (ROOT/"src"/"MotionPlayer.luau").read_text()
     (ROOT/"RobloxMotionLibrary.rbxmx").write_text(file(folder("RobloxMotionLibrary", module("MotionPlayer", player) + folder("Moves", mods) + folder("Animations", seqs))), newline="\n")

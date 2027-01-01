@@ -5,13 +5,16 @@
 **[Download everything](../../releases/latest/download/RobloxMotionLibrary.rbxmx) &nbsp; | &nbsp; [Add your move](CONTRIBUTING.md) &nbsp; | &nbsp; [Moves people want](WANTED.md)**
 
 <!-- pictures -->
-<a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/leap_smash.rbxmx"><img src="previews/leap_smash.gif" width="49%" alt="Leap Smash"></a>
+<a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/punch_combo.rbxmx"><img src="previews/punch_combo.gif" width="49%" alt="Punch Combo"></a>
 <a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/flying_kick.rbxmx"><img src="previews/flying_kick.gif" width="49%" alt="Flying Kick"></a>
+<a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/leap_smash.rbxmx"><img src="previews/leap_smash.gif" width="49%" alt="Leap Smash"></a>
 <a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/big_swing.rbxmx"><img src="previews/big_swing.gif" width="49%" alt="Big Swing"></a>
 <a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/spin_slash.rbxmx"><img src="previews/spin_slash.gif" width="49%" alt="Spin Slash"></a>
 <a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/rising_uppercut.rbxmx"><img src="previews/rising_uppercut.gif" width="49%" alt="Rising Uppercut"></a>
 <a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/throw.rbxmx"><img src="previews/throw.gif" width="49%" alt="Throw"></a>
 <!-- /pictures -->
+
+You get the **movement** of the red character. The dummy, swoosh, hit flash and the short freeze on a hit are only in the preview. Each move has a `Hit` event, so you can add your own effects at the right moment.
 
 Why this exists: an uploaded Roblox animation only plays for the person or group that owns it. So we share the movement itself. You upload your own copy, and it works in your game.
 
@@ -44,18 +47,18 @@ Your character must be R6. This way only you see the move, so tell the other pla
 <!-- moves -->
 | Download | What it does | Label | Made by |
 |---|---|---|---|
-| [Leap Smash](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/leap_smash.rbxmx) | Jumps up with a big tool over the head and brings it down hard in front. For hammers, axes and boss hits. | Passed AI check | [Tridentsurvival](https://github.com/Tridentsurvival) |
-| [Flying Kick](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/flying_kick.rbxmx) | A short run-up, a leap, and one leg goes straight through the target. | Passed AI check | [Tridentsurvival](https://github.com/Tridentsurvival) |
-| [Big Swing](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/big_swing.rbxmx) | A full-body swing with a bat, hammer or any long tool. Hit lands in front. | Passed AI check | [Tridentsurvival](https://github.com/Tridentsurvival) |
-| [Spin Slash](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/spin_slash.rbxmx) | Leaps up, spins all the way round and cuts through the front on the way down. For swords, axes and bats. | Passed AI check | [Tridentsurvival](https://github.com/Tridentsurvival) |
-| [Rising Uppercut](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/rising_uppercut.rbxmx) | Winds up low, then the fist takes the whole body off the floor. | Passed AI check | [Tridentsurvival](https://github.com/Tridentsurvival) |
-| [Throw](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/throw.rbxmx) | Long wind-up, a step, and the arm whips over the top. Let go of your item on Release. | Passed AI check | [Tridentsurvival](https://github.com/Tridentsurvival) |
+| [Punch Combo](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/punch_combo.rbxmx) | Left, right, a body hook, then a big spinning back kick. One event for every hit, so you can stop after any of them. | Draft | [Tridentsurvival](https://github.com/Tridentsurvival) |
+| [Flying Kick](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/flying_kick.rbxmx) | Two quick steps, a leap, and one leg goes straight through the target. | Draft | [Tridentsurvival](https://github.com/Tridentsurvival) |
+| [Leap Smash](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/leap_smash.rbxmx) | Jumps up with a big tool over the head and brings it down hard in front. For hammers, axes and boss hits. | Draft | [Tridentsurvival](https://github.com/Tridentsurvival) |
+| [Big Swing](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/big_swing.rbxmx) | Lifts the front leg like a baseball player and swings all the way through. For bats, hammers and swords. | Draft | [Tridentsurvival](https://github.com/Tridentsurvival) |
+| [Spin Slash](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/spin_slash.rbxmx) | Leaps up, spins all the way round and cuts through the front on the way down. | Draft | [Tridentsurvival](https://github.com/Tridentsurvival) |
+| [Rising Uppercut](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/rising_uppercut.rbxmx) | Drops low, then the whole body shoots up behind one fist. | Draft | [Tridentsurvival](https://github.com/Tridentsurvival) |
+| [Throw](https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/throw.rbxmx) | Leg up, long step, and the arm whips over the top. Let go of your item on Release. | Draft | [Tridentsurvival](https://github.com/Tridentsurvival) |
 <!-- /moves -->
 
 The labels:
 
-- **Draft:** new, and passes the automatic checks.
-- **Passed AI check:** three AI judges that did not know who made it scored it at least as high as two clips from a hit Roblox game, on average.
+- **Draft:** passes the automatic checks and was compared with clips from hit Roblox games. Not tried in Studio yet. Tell us what looks wrong.
 - **Works in Studio:** tried in Roblox Studio.
 - **Approved by people:** real developers said they like it.
 
@@ -71,7 +74,7 @@ You do not need to code. Make a move in Studio, turn it into text with our scrip
 ## Helpers
 
 <!-- helpers -->
-- [Tridentsurvival](https://github.com/Tridentsurvival): Leap Smash, Flying Kick, Big Swing, Spin Slash, Rising Uppercut, Throw
+- [Tridentsurvival](https://github.com/Tridentsurvival): Punch Combo, Flying Kick, Leap Smash, Big Swing, Spin Slash, Rising Uppercut, Throw
 <!-- /helpers -->
 
 ## How it was made

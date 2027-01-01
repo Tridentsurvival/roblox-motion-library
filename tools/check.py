@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from motion import Move, RIGS, FLOOR, corners
 
 NEED = {"format", "name", "rig", "by", "about", "tags", "priority", "length", "loop", "tracks"}
-MAY = {"starts", "ends", "events", "curve", "camera", "prop", "slides"}
+MAY = {"starts", "ends", "events", "curve", "camera", "prop", "slides", "target", "trail"}
 PRIORITY = {"Idle", "Movement", "Action", "Action2", "Action3", "Action4"}
 STEP = 1/60
 
@@ -53,11 +53,16 @@ def check_file(path):
         bad.append("camera: only yaw, pitch, distance, sun and look")
     if "prop" in d:
         p = d["prop"]
-        ok = (isinstance(p, dict) and p.get("shape") in ("ball", "crate", "bat") and isinstance(p.get("hands"), list) and p["hands"]
+        ok = (isinstance(p, dict) and p.get("shape") in ("ball", "crate", "bat", "sword", "hammer") and isinstance(p.get("hands"), list) and p["hands"]
               and all(h in ("Right Arm", "Left Arm") for h in p["hands"]) and not p.keys() - {"shape", "hands", "offset", "grab", "release", "rest", "velocity"}
               and all(num(p[k]) for k in ("grab", "release") if k in p) and all(vec(p[k]) for k in ("offset", "rest", "velocity") if k in p)
               and ("release" not in p or "velocity" in p))
         if not ok: bad.append("prop: see docs/format.md")
+    if "target" in d:
+        g = d["target"]
+        if not (isinstance(g, dict) and not g.keys() - {"at", "push", "turn"} and {"at", "push"} <= g.keys() and vec(g["at"]) and vec(g["push"]) and num(g.get("turn", 0)) and abs(g.get("turn", 0)) <= 1080):
+            bad.append("target: see docs/format.md")
+    if "trail" in d and d["trail"] not in RIGS[d["rig"]]: bad.append("trail: the name of a body part")
     if not (isinstance(d["tracks"], dict) and d["tracks"]): return None, bad + ["tracks must have at least one body part"]
     for n, ks in d["tracks"].items():
         if n not in RIGS[d["rig"]]: bad.append(f"unknown body part: {str(n)[:30]}"); continue

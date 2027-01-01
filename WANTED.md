@@ -8,7 +8,6 @@ Everything is R6. The times are only tips.
 |---|---|---|
 | Punch | `punch` | One straight punch. The hips turn first |
 | Low kick | `low_kick` | Short and fast, 0.5 s |
-| Punch combo | `punch_combo` | Three hits that all look different. Add `Hit1`, `Hit2` and `Hit3` |
 | Pick up | `pick_up` | Something heavy. `"ends": "holding"` |
 | Getting hit | `hit_light` | A small one, 0.4 s, for fast combos |
 | Block | `block` | Arms up within 0.1 s. `"ends": "blocking"` |
