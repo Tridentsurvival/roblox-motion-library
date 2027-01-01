@@ -15,7 +15,7 @@ def main():
         print("needs a preview:", n, flush=True)
         if "--only-check" in sys.argv: continue
         subprocess.run([sys.executable, "-W", "ignore", ROOT/"tools/preview.py", f, "--out", LIST.parent], check=True, timeout=900)
-        made[n] = mark(f)
+        made[n] = mark(f); LIST.write_text(json.dumps(made, indent=1)+"\n")  # saved as we go, so a stop loses nothing
     for old in LIST.parent.glob("*.[gp][in][fg]"):
         if old.stem not in files: old.unlink()
     if "--only-check" not in sys.argv: LIST.write_text(json.dumps({n: made[n] for n in files}, indent=1)+"\n")

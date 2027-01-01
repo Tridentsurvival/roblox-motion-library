@@ -142,6 +142,11 @@ def render(move, times, size, samples, folder):
     return out
 
 
+def title(path, name):
+    im = Image.open(path).convert("RGB"); w = im.width; f = ImageFont.load_default(w//14)
+    ImageDraw.Draw(im).text((w//24, w-w//28), name, fill="white", font=f, anchor="ls", stroke_width=max(1, w//120), stroke_fill="#22242E"); im.save(path)
+
+
 def sheet(files, times, path, cols):
     ims = [Image.open(f).convert("RGB") for f in files]; w = ims[0].width
     rows = math.ceil(len(ims)/cols); S = Image.new("RGB", (w*cols, w*rows)); d = ImageDraw.Draw(S)
@@ -170,6 +175,7 @@ def main():
             ts = [i/fps for i in range(n + (0 if mv.loop else 1))]; files = render(mv, ts, 360, 16, tmp)
             hold = [] if mv.loop else [files[0]]*6
             tail = [] if mv.loop else [files[-1]]*10
+            for f in files: title(f, mv.data["name"])
             seq = hold+files+tail
             os.makedirs(tmp+"/g"); [shutil.copy(f, f"{tmp}/g/{i:03d}.png") for i, f in enumerate(seq)]
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", f"{tmp}/g/%03d.png", "-vf",

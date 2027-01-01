@@ -3,9 +3,9 @@
 	MotionPlayer: plays moves from the Roblox Motion Library on an R6 character.
 
 	local MotionPlayer = require(path.to.MotionPlayer)
-	local slam = require(path.to.Moves.heavy_slam)
+	local kick = require(path.to.Moves.flying_kick)
 
-	local playing = MotionPlayer.play(character, slam, {
+	local playing = MotionPlayer.play(character, kick, {
 		onEvent = function(name)
 			if name == "Hit" then print("boom") end
 		end,
