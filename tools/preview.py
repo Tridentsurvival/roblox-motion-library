@@ -118,7 +118,7 @@ def prop_position(move, t):
 
 
 def render(move, times, size, samples, folder):
-    cam = {"yaw": 38, "pitch": 14, "distance": 15, "look": (0, -.9, -.4), "sun": 75, **move.data.get("camera", {})}
+    cam = {"yaw": 25, "pitch": 14, "distance": 15, "look": (0, -.9, -.4), "sun": 75, **move.data.get("camera", {})}
     s = scene(size, samples, cam); parts = build_r6(); prop = None
     if "prop" in move.data:
         bpy.ops.object.empty_add(); prop = bpy.context.object

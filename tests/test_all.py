@@ -56,7 +56,7 @@ def test_studio_export_gives_the_move_back():
         for part in mv.tracks:
             p, r = build.joint_space(part, *mv.local(part, t)); poses.append([part, *map(float, p), *map(float, r.flatten())])
         frames.append({"t": t, "poses": poses, "marks": [e[1] for e in d["events"] if abs(e[0]-t) < .001]})
-    code = (ROOT/"tests/export_test.luau").read_text() + f"\nSEQUENCE = build({build.lua({'frames': frames})})\n" + (ROOT/"studio/ExportMove.luau").read_text()
+    code = (ROOT/"tests/export_test.luau").read_text() + f"\nSEQUENCE = build({build.lua({'frames': frames})})\n" + (ROOT/"studio/ExportMove.luau").read_text().replace("My Move", "Test").replace("your-github-name", "someone").replace("One plain sentence about the move.", "A test.")
     with tempfile.NamedTemporaryFile("w", suffix=".luau") as f:
         f.write(code); f.flush(); r = subprocess.run([luau, f.name], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr + r.stdout[:300]

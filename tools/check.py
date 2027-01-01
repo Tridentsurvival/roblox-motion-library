@@ -34,6 +34,8 @@ def check_file(path):
     if not text(d["name"], 30): bad.append("name: 1 to 30 plain letters")
     if not text(d["about"], 140): bad.append("about: one plain sentence, 140 letters at most")
     if not (isinstance(d["by"], str) and re.fullmatch(r"[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}", d["by"])): bad.append("by: your GitHub name, without @")
+    elif d["by"] == "your-github-name": bad.append("by: write your own GitHub name instead of your-github-name")
+    if d["name"] == "My Move" or d["about"] == "One plain sentence about the move.": bad.append("name and about: write your own")
     if not (isinstance(d["tags"], list) and 0 < len(d["tags"]) < 7 and all(isinstance(t, str) and re.fullmatch("[a-z0-9-]{2,20}", t) for t in d["tags"])):
         bad.append("tags: 1 to 6 words in small letters")
     if d["priority"] not in PRIORITY: bad.append(f"priority must be one of: {', '.join(sorted(PRIORITY))}")
@@ -122,14 +124,14 @@ def check_motion(d):
                 start = None
     if deep > .45: bad.append(f"{where[0]} goes {deep:.2f} studs into the floor at {where[1]:.2f} s")
     if slide > .5 and not d.get("slides"): bad.append(f'{foot[0]} slides {slide:.1f} studs on the floor near {foot[1]:.2f} s. Lift the foot, or write "slides": true if it is on purpose')
-    return bad, {"fastest/average": round(even, 1), "foot slide": round(slide, 2), "into floor": round(float(deep), 2)}
+    return bad, f"(fastest part {even:.1f} x the average, feet slide {slide:.2f} studs of 0.50 allowed, {deep:.2f} studs into the floor of 0.45 allowed)"
 
 
 def main(names):
     root = Path(__file__).resolve().parent.parent
     files = [Path(n) for n in names] or sorted((root/"moves").glob("*")); failed = 0
     for f in files:
-        d, bad = check_file(f); info = {}
+        d, bad = check_file(f); info = ""
         if d: bad, info = check_motion(d)
         if d and not bad: print(f"OK    {f.name}  {info}")
         else:

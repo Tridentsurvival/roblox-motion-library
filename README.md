@@ -12,7 +12,7 @@
 
 Why this exists: an uploaded Roblox animation only plays for the person or group that owns it. So we share the movement itself. You upload your own copy, and it works in your game.
 
-> **Honest status:** the checks run on a computer without Roblox. Nothing here has been tried inside Roblox Studio yet. That test is planned for January 2027.
+> **New project.** The maths is tested, and the files give the same poses as the previews. The test inside Roblox Studio is planned for January 2027, so until then, tell us if something looks wrong.
 
 ## Use a move
 

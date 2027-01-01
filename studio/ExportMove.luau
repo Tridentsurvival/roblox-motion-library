@@ -2,7 +2,7 @@
 	Turns an R6 animation from Studio into a move file.
 
 	1. Save your animation in the Animation Editor (or "Export Rigs" in Moon Animator 2).
-	2. Fill in the four lines below.
+	2. Fill in the four lines below (do it in a text editor first).
 	3. Click the KeyframeSequence in the Explorer (ServerStorage > RBX_ANIMSAVES > your rig).
 	4. Open the Command Bar, paste all of this in it and press Enter.
 	5. A script called MOVE_FILE opens. Copy everything in it.

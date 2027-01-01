@@ -12,10 +12,12 @@ About 10 minutes if your animation is ready. You need a free GitHub account and 
 ## 2. Turn it into text
 
 1. Save the animation. In Moon Animator 2, press **Export Rigs**.
-2. In the Explorer, click it: `ServerStorage` > `RBX_ANIMSAVES` > your rig > your animation.
+2. In the Explorer, click your animation once so it is selected: `ServerStorage` > `RBX_ANIMSAVES` > your rig > your animation.
 3. Open [this script](studio/ExportMove.luau) and press the copy button.
-4. Paste it into the **Command Bar** in Studio. Change the name, your GitHub name and the sentence at the top, then press Enter.
+4. Paste it in a text editor and change the four lines at the top: `NAME`, `GITHUB_NAME`, `ABOUT` and `TAGS`. Then paste all of it into the **Command Bar** in Studio and press Enter.
 5. A script called `MOVE_FILE` opens. Copy everything in it.
+
+Want the game to know when the hit lands? Add an **Animation Event** called `Hit` in the Animation Editor before step 1. It comes along by itself.
 
 The script has not been tried in Studio yet. If it does not work, [tell us](../../issues) and paste the red text from the Output window.
 
@@ -48,6 +50,8 @@ The script has not been tried in Studio yet. If it does not work, [tell us](../.
 ## No Studio? Write it by hand
 
 Copy the [template](template/my_move.json), change the numbers and send it the same way. [What the numbers mean](docs/format.md).
+
+The legs hang on the torso. When the torso turns or leans, the feet go with it, so turn the legs back the same amount to keep the feet still. The check tells you when a foot slides.
 
 ## Check it on your own computer (not needed)
 
