@@ -35,4 +35,4 @@ The turns work like `CFrame.fromEulerAnglesYXZ(x, y, z)`.
 ## Preview extras
 
 - `"camera": {"yaw": 60, "pitch": 14, "distance": 15, "look": [0, -1, 0]}`. Yaw 0 is straight in front, 90 is the character's right side.
-- `"prop": {"shape": "ball", "hands": ["Right Arm"], "release": 0.52, "velocity": [-2, 14, -46]}`. The shape is `ball` or `crate`. `grab` is when the hands take it, and `rest` is where it lies before that.
+- `"prop": {"shape": "ball", "hands": ["Right Arm"], "release": 0.52, "velocity": [-2, 14, -46]}`. The shape is `ball`, `crate` or `bat` (a stick straight out of the hand). `grab` is when the hands take it, and `rest` is where it lies before that.

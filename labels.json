@@ -1,5 +1,9 @@
 {
   "heavy_slam": "Passed AI check",
+  "flying_kick": "Passed AI check",
+  "big_swing": "Passed AI check",
+  "rising_uppercut": "Passed AI check",
   "throw": "Passed AI check",
-  "victory": "Passed AI check"
+  "victory": "Passed AI check",
+  "hard_landing": "Passed AI check"
 }

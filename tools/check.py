@@ -53,7 +53,7 @@ def check_file(path):
         bad.append("camera: only yaw, pitch, distance, sun and look")
     if "prop" in d:
         p = d["prop"]
-        ok = (isinstance(p, dict) and p.get("shape") in ("ball", "crate") and isinstance(p.get("hands"), list) and p["hands"]
+        ok = (isinstance(p, dict) and p.get("shape") in ("ball", "crate", "bat") and isinstance(p.get("hands"), list) and p["hands"]
               and all(h in ("Right Arm", "Left Arm") for h in p["hands"]) and not p.keys() - {"shape", "hands", "offset", "grab", "release", "rest", "velocity"}
               and all(num(p[k]) for k in ("grab", "release") if k in p) and all(vec(p[k]) for k in ("offset", "rest", "velocity") if k in p)
               and ("release" not in p or "velocity" in p))
