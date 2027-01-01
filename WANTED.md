@@ -6,6 +6,9 @@ Everything is R6. The times are only tips.
 
 | Move | File name | Tip |
 |---|---|---|
+| Punch | `punch` | One straight punch. The hips turn first |
+| Kick | `kick` | Stand on one leg, hold the kick for a moment |
+| Getting hit | `hit_light` | A small one, 0.4 s, for fast combos |
 | Uppercut | `uppercut` | Dip first, then everything goes up. Feet may leave the floor |
 | Block | `block` | Arms up within 0.1 s. `"ends": "blocking"` |
 | Block hit | `block_hit` | Starts and ends blocking, pushed back half a step |
@@ -20,10 +23,9 @@ Everything is R6. The times are only tips.
 | Sword swing side | `sword_side` | The chest turns first, the arm follows |
 | Sword stab | `sword_stab` | Long step forward |
 | Ground pound from the air | `air_slam` | `"starts": "falling"` |
-| Carry idle | `carry_idle` | A loop that fits the end of `pick_up` |
-| Put down | `put_down` | Starts where `pick_up` ends |
 | Drink | `drink` | Head back, small pause |
 | Pull a lever | `pull_lever` | It is stuck at first, then gives way |
 | Wave | `wave` | The whole body, not only the hand |
 | Sit down | `sit_down` | `"ends": "sitting"` |
+| Hard landing | `landing` | `"starts": "falling"`, the body sinks deep |
 | Dance | `dance` | A loop of 1 to 4 s, your own steps |

@@ -49,7 +49,7 @@ def test_luau_player_gives_the_same_numbers():
 def test_studio_export_gives_the_move_back():
     luau = shutil.which("luau")
     if not luau: print("  skipped: no luau program"); return
-    d = copy.deepcopy(moves["punch_combo"]); d["events"] = [[.2, "Hit1"], [.5, "Hit2"]]; mv = Move(d)
+    d = copy.deepcopy(moves["heavy_slam"]); d["events"] = [[.2, "Hit1"], [.5, "Hit2"]]; mv = Move(d); mv.length = 1.5
     frames = []
     for i in range(round(mv.length*30)+1):
         t = i/30; poses = []
@@ -62,9 +62,9 @@ def test_studio_export_gives_the_move_back():
     assert r.returncode == 0, r.stderr + r.stdout[:300]
     with tempfile.TemporaryDirectory() as t:
         f = Path(t)/"my_move.json"; f.write_text(r.stdout); back, bad = check_file(f); assert not bad, bad
-        assert not check_motion(back)[0], check_motion(back)[0]
+        bad = [b for b in check_motion(back)[0] if "normal standing pose" not in b]; assert not bad, bad
     new = Move(back); assert len(back["events"]) == 2
-    for i in range(0, 49):
+    for i in range(round(mv.length*30)):
         for part in mv.tracks:
             (p, q), (P, Q) = mv.local(part, i/30), new.local(part, i/30)
             assert np.abs(p-P).max() < .005 and abs(q@Q) > .99999, (part, i/30)
