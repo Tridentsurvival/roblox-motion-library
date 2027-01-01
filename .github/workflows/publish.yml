@@ -2,7 +2,7 @@ name: Update the library
 on:
   push:
     branches: [main]
-    paths: ["moves/**", "src/**", "tools/**", "labels.json"]
+    paths: ["moves/**", "src/**", "tools/**", "labels.json", ".github/workflows/publish.yml"]
 permissions:
   contents: write
 concurrency: publish
@@ -26,6 +26,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet && exit 0
-          git commit -m "Update previews, downloads and the front page"
-          git pull --rebase && git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Update previews, downloads and the front page"
+            git pull --rebase && git push
+          fi
+      - name: Put the files on the download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view library > /dev/null 2>&1 || gh release create library --title "Roblox Motion Library" --notes "Always the newest version. Get RobloxMotionLibrary.rbxmx for everything, or one move on its own." --latest
+          gh release upload library RobloxMotionLibrary.rbxmx animations/*.rbxmx --clobber
