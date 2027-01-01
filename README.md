@@ -2,11 +2,11 @@
 
 **Free R6 moves that feel like a real game. Drop them into yours, no credit needed.**
 
-<p>
-<img src="previews/heavy_slam.gif" width="260" alt="Heavy Slam">
-<img src="previews/throw.gif" width="260" alt="Throw">
-<img src="previews/victory.gif" width="260" alt="Victory">
-</p>
+<!-- moves -->
+<table>
+<tr><td align="center" width="33%"><img src="previews/heavy_slam.gif" width="260" alt="Heavy Slam"><br><b>Heavy Slam</b><br>Both fists go up, hang for a moment, then smash the ground.<br><sub>1.55 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/heavy_slam.rbxmx">Download</a></td><td align="center" width="33%"><img src="previews/throw.gif" width="260" alt="Throw"><br><b>Throw</b><br>Long wind-up, a step, and the arm whips over the top. Let go of your item on Release.<br><sub>1.3 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/throw.rbxmx">Download</a></td><td align="center" width="33%"><img src="previews/victory.gif" width="260" alt="Victory"><br><b>Victory</b><br>Crouch, jump with both fists up, land and pump twice. For wins, level ups and big rewards.<br><sub>1.9 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/victory.rbxmx">Download</a></td></tr>
+</table>
+<!-- /moves -->
 
 ### [Download everything](../../raw/main/RobloxMotionLibrary.rbxmx) &nbsp; | &nbsp; [Add your move](CONTRIBUTING.md) &nbsp; | &nbsp; [Moves people want](WANTED.md)
 
@@ -36,15 +36,8 @@ Your character must be R6. This way only you see the move, so tell the other pla
 
 **Rather use normal Roblox animations?** Open `Animations` in the folder, right-click a move, choose **Save to Roblox**, and use the ID you get. Then everyone sees it, and it works with your normal animation code.
 
-## The moves
+## What the labels mean
 
-<!-- moves -->
-<table>
-<tr><td align="center" width="33%"><img src="previews/heavy_slam.gif" width="260" alt="Heavy Slam"><br><b>Heavy Slam</b><br>Both fists go up, hang for a moment, then smash the ground.<br><sub>1.55 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/heavy_slam.rbxmx">Download</a></td><td align="center" width="33%"><img src="previews/throw.gif" width="260" alt="Throw"><br><b>Throw</b><br>Long wind-up, a step, and the arm whips over the top. Let go of your item on Release.<br><sub>1.3 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/throw.rbxmx">Download</a></td><td align="center" width="33%"><img src="previews/victory.gif" width="260" alt="Victory"><br><b>Victory</b><br>Crouch, jump with both fists up, land and pump twice. For wins, level ups and big rewards.<br><sub>1.9 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/victory.rbxmx">Download</a></td></tr>
-</table>
-<!-- /moves -->
-
-What the labels mean:
 
 - **Draft:** new, and passes the automatic checks.
 - **Passed AI check:** an AI judge that did not make the move, and did not know whose it was, scored it at least as high as the average of two clips from a hit Roblox game.
