@@ -1,0 +1,5 @@
+animations/*.rbxmx linguist-generated
+*.rbxmx linguist-generated
+* text=auto eol=lf
+*.gif binary
+*.png binary

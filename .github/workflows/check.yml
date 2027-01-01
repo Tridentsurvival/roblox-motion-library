@@ -1,0 +1,41 @@
+name: Check moves
+on:
+  pull_request:
+  push:
+    branches: [build]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy pillow
+      - name: Check every move
+        run: python tools/check.py
+      - name: Test the tools and the player
+        run: |
+          curl -sSfL -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
+          unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
+          PATH="$PATH:/tmp/luau" python tests/test_all.py
+      - name: Make previews of new and changed moves
+        run: |
+          python tools/render_changed.py --only-check > /tmp/need
+          if [ -s /tmp/need ]; then
+            cat /tmp/need
+            sudo apt-get update -q && sudo apt-get install -yq ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+            pip install bpy
+            mkdir new-previews
+            sed 's/needs a preview: //' /tmp/need | while read -r n; do python -W ignore tools/preview.py "moves/$n.json" --out new-previews; done
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: new-previews
+          if-no-files-found: ignore

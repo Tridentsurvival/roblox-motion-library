@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "My Move",
+  "rig": "R6",
+  "by": "your-github-name",
+  "about": "One plain sentence about the move.",
+  "tags": ["emote"],
+  "priority": "Action",
+  "length": 0.8,
+  "loop": false,
+  "events": [[0.3, "Top"]],
+  "curve": "smooth",
+  "tracks": {
+    "Right Arm": [
+      [0.0,  0, 0, 0,   0, 0, 0],
+      [0.1,  0, 0, 0, -15, 0, 0],
+      [0.3,  0, 0, 0, 165, 0, 0],
+      [0.4,  0, 0, 0, 155, 0, 0],
+      [0.8,  0, 0, 0,   0, 0, 0]
+    ],
+    "Torso": [
+      [0.0,  0, 0, 0,   0, 0, 0],
+      [0.1,  0, 0, 0,  -6, 0, 0],
+      [0.3,  0, 0, 0,   6, 8, 0],
+      [0.8,  0, 0, 0,   0, 0, 0]
+    ]
+  }
+}
