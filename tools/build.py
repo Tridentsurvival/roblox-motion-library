@@ -92,11 +92,11 @@ def main():
         mods += module(name, f'-- {mv.data["name"]} by {mv.data["by"]}. MIT licence.\nreturn {lua(data)}\n')
     player = (ROOT/"src"/"MotionPlayer.luau").read_text()
     (ROOT/"RobloxMotionLibrary.rbxmx").write_text(file(folder("RobloxMotionLibrary", module("MotionPlayer", player) + folder("Moves", mods) + folder("Animations", seqs))), newline="\n")
-    cells = [f'<td align="center" width="33%"><img src="previews/{n}.gif" width="260" alt="{m.data["name"]}"><br><b>{m.data["name"]}</b><br>'
-             f'{m.data["about"]}<br><sub>{m.length:g} s, {m.data["rig"]}, by <a href="https://github.com/{m.data["by"]}">{m.data["by"]}</a><br>{labels.get(n, "Draft")}</sub><br>'
-             f'<a href="../../releases/latest/download/{n}.rbxmx">Download</a></td>' for n, m in moves]
-    rows = ["<tr>" + "".join(cells[i:i+3]) + "</tr>" for i in range(0, len(cells), 3)]
-    between(ROOT/"README.md", "moves", "<table>\n" + "\n".join(rows) + "\n</table>")
+    page = "https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download"
+    pictures = "\n".join(f'<a href="{page}/{n}.rbxmx"><img src="previews/{n}.gif" width="49%" alt="{m.data["name"]}"></a>' for n, m in moves)
+    rows = "\n".join(f'| [{m.data["name"]}]({page}/{n}.rbxmx) | {m.data["about"]} | {labels.get(n, "Draft")} | [{m.data["by"]}](https://github.com/{m.data["by"]}) |' for n, m in moves)
+    between(ROOT/"README.md", "pictures", pictures)
+    between(ROOT/"README.md", "moves", "| Download | What it does | Label | Made by |\n|---|---|---|---|\n" + rows)
     who = {}
     for n, m in moves: who.setdefault(m.data["by"], []).append(m.data["name"])
     between(ROOT/"README.md", "helpers", "\n".join(f"- [{b}](https://github.com/{b}): {', '.join(x)}" for b, x in sorted(who.items())))

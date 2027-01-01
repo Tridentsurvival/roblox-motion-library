@@ -28,3 +28,6 @@ Everything is R6. The times are only tips.
 | Wave | `wave` | The whole body, not only the hand |
 | Sit down | `sit_down` | `"ends": "sitting"` |
 | Dance | `dance` | A loop of 1 to 4 s, your own steps |
+| Landing | `hard_landing` | `"starts": "falling"`. Ours felt stiff after the hit, so we took it out. Let the shock go through the whole body |
+| Ground slam | `ground_slam` | Both fists. They must hit at the same moment as the body comes down. Ours lost its power after the hit |
+| Celebrate | `celebrate` | For a win or a level up. Ours was not good enough either |

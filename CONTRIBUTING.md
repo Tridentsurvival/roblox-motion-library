@@ -45,7 +45,7 @@ The script has not been tried in Studio yet. If it does not work, [tell us](../.
 | Turn the whole body, let arms and head follow a bit later | Only moving one arm |
 | Lift a foot to move it | Sliding feet |
 
-![Good timing: wind-up, hit, settle](previews/heavy_slam.png)
+![Good timing: wind-up, hit, settle](previews/big_swing.png)
 
 ## No Studio? Write it by hand
 

@@ -49,7 +49,7 @@ def test_luau_player_gives_the_same_numbers():
 def test_studio_export_gives_the_move_back():
     luau = shutil.which("luau")
     if not luau: print("  skipped: no luau program"); return
-    d = copy.deepcopy(moves["heavy_slam"]); d["events"] = [[.2, "Hit1"], [.5, "Hit2"]]; mv = Move(d); mv.length = 1.5
+    d = copy.deepcopy(moves["flying_kick"]); d["events"] = [[.2, "Hit1"], [.5, "Hit2"]]; mv = Move(d); mv.length = 1.5
     frames = []
     for i in range(round(mv.length*30)+1):
         t = i/30; poses = []

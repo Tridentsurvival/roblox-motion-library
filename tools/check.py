@@ -1,5 +1,5 @@
 """Checks move files. Uses only Python and numpy, and never runs anything from a move file.
-python tools/check.py moves/heavy_slam.json     (or no names = every move)"""
+python tools/check.py moves/flying_kick.json     (or no names = every move)"""
 import json, math, re, sys
 from pathlib import Path
 import numpy as np
