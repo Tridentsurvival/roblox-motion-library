@@ -158,13 +158,99 @@ local function toCFrame(s: { number }): CFrame
 	return CFrame.new(s[1], s[2], s[3], s[5], s[6], s[7], s[4])
 end
 
+-- All moves that play right now, oldest first. One loop runs them, so the newest always wins.
+local running = {}
+local connection
+-- What each joint looked like without us, and what we wrote last. Without this a character
+-- that has no other animation would stay stuck in our pose.
+local joints = {}
+
+local function finish(playing)
+	if not playing.isPlaying then return end
+	playing.isPlaying = false
+	table.remove(running, table.find(running, playing))
+	if playing.onEnd then task.spawn(playing.onEnd) end
+end
+
+local function fire(playing, from: number, to: number)
+	if not playing.onEvent or playing.stopping then return end
+	for _, event in playing.move.events or {} do
+		local at = event[1]
+		if (at &gt; from or (at == 0 and from == 0)) and at &lt;= to then
+			task.spawn(playing.onEvent, event[2]) -- an error or a wait in your code must not stop the move
+		end
+	end
+end
+
+local function advance(playing, dt: number)
+	local move = playing.move
+	local before = playing.time
+	local now = before + dt * playing.speed
+	if move.loop then
+		local wrapped = now &gt;= move.length
+		if wrapped then now %= move.length end
+		playing.time = now
+		if wrapped then
+			fire(playing, before, move.length)
+			before = 0
+		end
+		fire(playing, before, now)
+	else
+		now = math.min(now, move.length)
+		playing.time = now
+		if now &gt; before then fire(playing, before, now) end
+		if now &gt;= move.length and (move.ends or "neutral") == "neutral" then playing.stopping = true end
+	end
+	if playing.stopping then
+		playing.weight -= dt / math.max(playing.fadeOut, 1e-3)
+	else
+		playing.weight = math.min(1, playing.weight + dt / math.max(playing.fadeIn, 1e-3))
+	end
+end
+
+local function update(dt: number)
+	for _, playing in table.clone(running) do
+		advance(playing, dt)
+		if playing.weight &lt;= 0 or not playing.character:IsDescendantOf(workspace) then finish(playing) end
+	end
+	-- Start every joint from what the normal animations made of it this frame.
+	local pose = {}
+	for joint, memory in joints do
+		local current = joint.Transform
+		if not current:FuzzyEq(memory.written, 1e-4) then memory.base = current end
+		pose[joint] = memory.base
+	end
+	local used = {}
+	for _, playing in running do
+		for _, p in playing.parts do
+			local joint = p.joint
+			local goal = p.turn:Inverse() * toCFrame(sampleTrack(p.track, playing.time)) * p.turn
+			pose[joint] = (pose[joint] or joint.Transform):Lerp(goal, playing.weight)
+			used[joint] = true
+		end
+	end
+	for joint, transform in pose do
+		if not used[joint] then
+			joint.Transform = joints[joint].base
+			joints[joint] = nil
+		else
+			joints[joint] = joints[joint] or { base = joint.Transform }
+			joints[joint].written = transform
+			joint.Transform = transform
+		end
+	end
+	if #running == 0 and connection then
+		connection:Disconnect()
+		connection = nil
+	end
+end
+
 function MotionPlayer.play(character: Model, move: Move, options: Options?)
 	local o: Options = options or {}
-	local speed, fadeIn, fadeOut = o.speed or 1, o.fadeIn or 0.08, o.fadeOut or 0.15
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	assert(humanoid and humanoid.RigType == Enum.HumanoidRigType.R6, "MotionPlayer needs an R6 character")
 
-	local parts: { { joint: Motor6D, turn: CFrame, track: Track } } = {}
+	local parts = {}
 	for part, keys in move.tracks do
 		local joint = character:FindFirstChild(JOINTS[part], true)
 		if joint and joint:IsA("Motor6D") then
@@ -176,54 +262,21 @@ function MotionPlayer.play(character: Model, move: Move, options: Options?)
 		end
 	end
 
-	local playing = { time = 0, isPlaying = true }
-	local weight, stopping = 0, false
-	local connection: RBXScriptConnection
-
-	local function finish()
-		if not playing.isPlaying then return end
-		playing.isPlaying = false
-		connection:Disconnect()
-		if o.onEnd then o.onEnd() end
+	for _, other in running do -- a new move takes over from the old one
+		if other.character == character then other.stopping = true end
 	end
-
-	local function events(from: number, to: number)
-		if not o.onEvent then return end
-		for _, event in move.events or {} do
-			local at = event[1]
-			if (at &gt; from or (at == 0 and from == 0)) and at &lt;= to then o.onEvent(event[2]) end
-		end
-	end
-
-	-- PreSimulation runs after the normal animations, so the move is laid on top of them.
-	connection = RunService.PreSimulation:Connect(function(dt: number)
-		if not character:IsDescendantOf(workspace) then finish() return end
-		local before = playing.time
-		local now = before + dt * speed
-		if move.loop then
-			if now &gt;= move.length then
-				events(before, move.length)
-				now %= move.length
-				before = 0
-			end
-			events(before, now)
-		else
-			now = math.min(now, move.length)
-			events(before, now)
-			if now &gt;= move.length and (move.ends or "neutral") == "neutral" then stopping = true end
-		end
-		playing.time = now
-		if stopping then weight -= dt / math.max(fadeOut, 1e-3) else weight = math.min(1, weight + dt / math.max(fadeIn, 1e-3)) end
-		if weight &lt;= 0 then finish() return end
-		for _, p in parts do
-			local goal = p.turn:Inverse() * toCFrame(sampleTrack(p.track, now)) * p.turn
-			p.joint.Transform = p.joint.Transform:Lerp(goal, weight)
-		end
-	end)
-
+	local playing = {
+		time = 0, isPlaying = true, weight = 0, stopping = false, -- time and isPlaying are yours to read
+		character = character, move = move, parts = parts,
+		speed = o.speed or 1, fadeIn = o.fadeIn or 0.08, fadeOut = o.fadeOut or 0.15,
+		onEvent = o.onEvent, onEnd = o.onEnd,
+	}
 	function playing.stop(_self: any)
-		stopping = true
+		playing.stopping = true
 	end
+	table.insert(running, playing)
+	-- PreSimulation runs after the normal animations, so the move is laid on top of them.
+	connection = connection or RunService.PreSimulation:Connect(update)
 	return playing
 end
 

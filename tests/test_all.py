@@ -70,6 +70,15 @@ def test_studio_export_gives_the_move_back():
             assert np.abs(p-P).max() < .005 and abs(q@Q) > .99999, (part, i/30)
 
 
+def test_player_events_stop_and_take_over():
+    luau = shutil.which("luau")
+    if not luau: print("  skipped: no luau program"); return
+    code = (ROOT/"tests/player_test.luau").read_text() + (ROOT/"src/MotionPlayer.luau").read_text().replace("return MotionPlayer\n", "") + (ROOT/"tests/player_test_2.luau").read_text()
+    with tempfile.NamedTemporaryFile("w", suffix=".luau") as f:
+        f.write(code); f.flush(); r = subprocess.run([luau, f.name], capture_output=True, text=True, timeout=60)
+    assert r.stdout.strip() == "good", r.stderr + r.stdout
+
+
 def test_bad_moves_are_stopped():
     base = {"format": 1, "name": "Bad", "rig": "R6", "by": "someone", "about": "A bad move.", "tags": ["test"], "priority": "Action", "length": 1.0, "loop": False}
     def arm(*k): return {**base, "tracks": {"Right Arm": [[t, 0, 0, 0, a, 0, 0] for t, a in k]}}
