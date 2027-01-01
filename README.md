@@ -14,11 +14,11 @@
 <a href="https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download/throw.rbxmx"><img src="previews/throw.gif" width="49%" alt="Throw"></a>
 <!-- /pictures -->
 
-You get the **movement** of the red character. The dummy, swoosh, hit flash and the short freeze on a hit are only in the preview. Each move has a `Hit` event, so you can add your own effects at the right moment.
+You get the **movement** of the red character, and a small script called `Impact` for the hit: the freeze, flash, shockwave, streaks and camera kick. The preview is a drawing, so it will not look exactly the same in your game. The dummy, its reactions and the swoosh are only in the preview.
 
 Why this exists: an uploaded Roblox animation only plays for the person or group that owns it. So we share the movement itself. You upload your own copy, and it works in your game.
 
-> **New project.** The maths is tested, and the files give the same poses as the previews. The test inside Roblox Studio is planned for January 2027, so until then, tell us if something looks wrong.
+> **New project.** The maths is tested, and the files give the same poses as the previews. `Impact` has only been tried in a pretend Roblox. The test inside Roblox Studio is planned for January 2027, so until then, tell us if something looks wrong.
 
 ## Use a move
 
@@ -31,12 +31,18 @@ local Library = game.ReplicatedStorage.RobloxMotionLibrary
 local MotionPlayer = require(Library.MotionPlayer)
 local character = game.Players.LocalPlayer.Character
 
-MotionPlayer.play(character, require(Library.Moves.flying_kick), {
+local Impact = require(Library.Impact)
+
+local playing
+playing = MotionPlayer.play(character, require(Library.Moves.flying_kick), {
 	onEvent = function(name)
-		if name == "Hit" then print("shake the camera here") end
+		local enemy = workspace:FindFirstChild("Dummy") -- your own hit check goes here
+		if name == "Hit" and enemy then Impact.hit(playing, character, enemy, 1) end
 	end,
 })
 ```
+
+**Make it hit hard:** use power `0.5` for normal punches and `1` only for the last one, so the big hit feels big. To throw the enemy away, call `Impact.launch(enemy, direction)` on the server. `Impact.hit` also works with a normal `AnimationTrack`.
 
 Your character must be R6. This way only you see the move, so tell the other players' scripts with a RemoteEvent.
 

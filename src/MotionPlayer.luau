@@ -11,6 +11,7 @@
 		end,
 	})
 	playing:stop()
+	playing:freeze(0.1) -- stands still for a blink. Impact.hit() does this for you
 
 	A move that ends holding something (like pick_up) stays in that pose until you call stop().
 
@@ -183,6 +184,12 @@ end
 
 local function advance(playing, dt: number)
 	local move = playing.move
+	if playing.frozen > 0 and not playing.stopping then
+		local held = math.min(dt, playing.frozen)
+		playing.frozen -= held
+		dt -= held
+		if dt <= 0 then return end
+	end
 	local before = playing.time
 	local now = before + dt * playing.speed
 	if move.loop then
@@ -265,13 +272,16 @@ function MotionPlayer.play(character: Model, move: Move, options: Options?)
 		if other.character == character then other.stopping = true end
 	end
 	local playing = {
-		time = 0, isPlaying = true, weight = 0, stopping = false, -- time and isPlaying are yours to read
+		time = 0, isPlaying = true, weight = 0, stopping = false, frozen = 0, -- time and isPlaying are yours to read
 		character = character, move = move, parts = parts,
 		speed = o.speed or 1, fadeIn = o.fadeIn or 0.08, fadeOut = o.fadeOut or 0.15,
 		onEvent = o.onEvent, onEnd = o.onEnd,
 	}
 	function playing.stop(_self: any)
 		playing.stopping = true
+	end
+	function playing.freeze(_self: any, seconds: number)
+		playing.frozen = math.max(playing.frozen, seconds)
 	end
 	table.insert(running, playing)
 	-- PreSimulation runs after the normal animations, so the move is laid on top of them.

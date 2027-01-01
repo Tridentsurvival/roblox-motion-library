@@ -90,8 +90,8 @@ def main():
         q = sequence(mv); seqs += q; (out/f"{name}.rbxmx").write_text(file(q), newline="\n")
         data = {k: v for k, v in mv.data.items() if k not in ("camera", "prop", "format", "slides", "target", "trail")}
         mods += module(name, f'-- {mv.data["name"]} by {mv.data["by"]}. MIT licence.\nreturn {lua(data)}\n')
-    player = (ROOT/"src"/"MotionPlayer.luau").read_text()
-    (ROOT/"RobloxMotionLibrary.rbxmx").write_text(file(folder("RobloxMotionLibrary", module("MotionPlayer", player) + folder("Moves", mods) + folder("Animations", seqs))), newline="\n")
+    player, impact = ((ROOT/"src"/f"{n}.luau").read_text() for n in ("MotionPlayer", "Impact"))
+    (ROOT/"RobloxMotionLibrary.rbxmx").write_text(file(folder("RobloxMotionLibrary", module("MotionPlayer", player) + module("Impact", impact) + folder("Moves", mods) + folder("Animations", seqs))), newline="\n")
     page = "https://github.com/Tridentsurvival/roblox-motion-library/releases/latest/download"
     pictures = "\n".join(f'<a href="{page}/{n}.rbxmx"><img src="previews/{n}.gif" width="49%" alt="{m.data["name"]}"></a>' for n, m in moves)
     rows = "\n".join(f'| [{m.data["name"]}]({page}/{n}.rbxmx) | {m.data["about"]} | {labels.get(n, "Draft")} | [{m.data["by"]}](https://github.com/{m.data["by"]}) |' for n, m in moves)

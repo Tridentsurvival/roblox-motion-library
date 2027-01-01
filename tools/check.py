@@ -60,7 +60,8 @@ def check_file(path):
         if not ok: bad.append("prop: see docs/format.md")
     if "target" in d:
         g = d["target"]
-        if not (isinstance(g, dict) and not g.keys() - {"at", "push", "turn"} and {"at", "push"} <= g.keys() and vec(g["at"]) and vec(g["push"]) and num(g.get("turn", 0)) and abs(g.get("turn", 0)) <= 1080):
+        if not (isinstance(g, dict) and not g.keys() - {"at", "push", "turn", "react"} and {"at", "push"} <= g.keys() and vec(g["at"]) and vec(g["push"]) and num(g.get("turn", 0)) and abs(g.get("turn", 0)) <= 1080
+                and isinstance(g.get("react", []), list) and all(r in ("head", "side", "gut", "launch") for r in g.get("react", []))):
             bad.append("target: see docs/format.md")
     if "trail" in d and d["trail"] not in RIGS[d["rig"]]: bad.append("trail: the name of a body part")
     if not (isinstance(d["tracks"], dict) and d["tracks"]): return None, bad + ["tracks must have at least one body part"]

@@ -36,5 +36,5 @@ The turns work like `CFrame.fromEulerAnglesYXZ(x, y, z)`.
 
 - `"camera": {"yaw": 60, "pitch": 14, "distance": 15, "look": [0, -1, 0]}`. Yaw 0 is straight in front, 90 is the character's right side.
 - `"prop": {"shape": "ball", "hands": ["Right Arm"], "release": 0.52, "velocity": [-2, 14, -46]}`. The shape is `ball`, `crate`, `bat`, `sword` or `hammer` (the last three point straight out of the hand). `grab` is when the hands take it, and `rest` is where it lies before that.
-- `"target": {"at": [0, 0, -4], "push": [0, 10, -20], "turn": 70}` puts a dummy in front. It is pushed away on the last event whose name starts with `Hit`, at that speed in studs a second, and turns that many degrees.
+- `"target": {"at": [0, 0, -4], "push": [0, 10, -20], "turn": 70}` puts a dummy in front. It is pushed away on the last event whose name starts with `Hit`, at that speed in studs a second, and falls on its back (over 90 = it flips first). `"react": ["head", "side", "gut", "launch"]` is optional and says how it takes each hit.
 - `"trail": "Right Leg"` draws the swoosh from a fist or foot. Tools draw their own.

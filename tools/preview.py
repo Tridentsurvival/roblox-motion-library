@@ -4,10 +4,10 @@ Makes NAME.gif and NAME.png (a strip of frames). --quick is a small rough sheet.
 import argparse, math, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 import bpy, numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).parent))
-from motion import Move, FLOOR, euler_to_quat, quat_to_matrix
+from motion import Move, FLOOR, corners, euler_to_quat, quat_to_matrix
 
 COLOURS = {"skin": "FFD08A", "shirt": "F4512C", "pants": "2B4A9B", "glove": "FFD08A", "shoe": "1E2F66",
            "floor": "C9B79C", "wood": "B9783F", "ball": "F7C548", "dark": "22242E", "steel": "DDE6F2",
@@ -108,7 +108,6 @@ def scene(size, samples, cam):
     sun.rotation_euler = (math.radians(48), 0, math.radians(cam["sun"]))
     bpy.ops.object.camera_add(); c = bpy.context.object; s.camera = c
     c.data.lens = 60
-    from mathutils import Vector
     tgt = Vector((cam["look"][0], -cam["look"][2], cam["look"][1]))
     y, p = math.radians(cam["yaw"]), math.radians(cam["pitch"])
     # yaw 0 = camera straight in front of the character
@@ -138,7 +137,9 @@ def prop_position(move, t):
     return held(t)
 
 
-FREEZE = 4  # pictures
+def freeze(final): return 7 if final else 3  # pictures the world stands still: 0.14 s for the big hit, 0.06 s for small ones
+
+
 PROPS = {"bat": 2.9, "sword": 3.6, "hammer": 3.1}  # how far each tool reaches out of the hand
 
 
@@ -171,7 +172,7 @@ def edge(move, t):
         R, P = prop_position(move, t); return P + R @ np.array([0, -PROPS[shape]*.4, 0]), P + R @ np.array([0, -PROPS[shape], 0])
     part = move.data.get("trail")
     if not part: return None
-    first = [m for m in marks if t < m+.12][0]
+    first = [m for m in marks if t-m < .12][0]
     if len(marks) > 1: part = max((n for n in move.rig if n[-3:] in ("Arm", "Leg")), key=lambda n: -move.world(first)[n][1][2]-.5*abs(move.world(first)[n][0][2][1]) + (.0 if n.endswith("Arm") else -.6 if first != marks[-1] else 1))
     R, P = move.world(t)[part]; side = np.array([.45, -.95, 0])
     return P + R @ side, P + R @ (side * [-1, 1, 1])
@@ -185,7 +186,7 @@ def swoosh(move, t, length=.12, steps=16):
     if "trail" in move.data:  # a fist or foot: a flat band that always faces the camera
         mid = np.array([(a+b)/2 for a, b in e]); eye = TO_BLENDER.T @ np.array(bpy.context.scene.camera.location); way = np.gradient(mid, axis=0)
         up = np.cross(way, eye-mid); up /= np.linalg.norm(up, axis=1)[:, None]+1e-9
-        e = [(m+u*.5*(1-i/steps), m-u*.5*(1-i/steps)) for i, (m, u) in enumerate(zip(mid, up))]
+        e = [(m+u*.42*(1-i/steps), m-u*.42*(1-i/steps)) for i, (m, u) in enumerate(zip(mid, up))]
     pts = [p for i, (a, b) in enumerate(e) for p in (b + (a-b)*(1-i/steps), b)]; faces, which = [], []
     for i in range(steps):
         if speed[i] > 26: faces.append((2*i, 2*i+1, 2*i+3, 2*i+2)); which.append(min(7, i*8//steps))
@@ -193,43 +194,73 @@ def swoosh(move, t, length=.12, steps=16):
     return mesh(pts, faces, [glow(f"swoosh{i}", (1, .93, .75), 1.5, .8*(1-i/8)**1.3) for i in range(8)], which)
 
 
-def burst(at, age, towards, seed, big=1.0):
-    """A star and a few sparks where the hit lands. age goes from 0 to 1."""
-    rng = np.random.default_rng(seed); z = towards/np.linalg.norm(towards); x = np.cross([0, 1, 0], z); x /= np.linalg.norm(x); y = np.cross(z, x)
-    pts, faces, which = [], [], []; n = 11; grow = 1-(1-age)**3
-    for i in range(n):
-        a = 2*math.pi*(i+rng.uniform(-.3, .3))/n; d = math.cos(a)*x + math.sin(a)*y; s = math.cos(a)*y - math.sin(a)*x
-        far = big*rng.uniform(1.3, 2.9)*(.55+.6*grow); near = far*grow*.6; w = big*(.22*(1-age)+.02); k = len(pts)
-        pts += [at+d*near, at+d*(near+far)/2+s*w, at+d*far, at+d*(near+far)/2-s*w]; faces.append((k, k+1, k+2, k+3)); which.append(0)
-    if age < .45:
-        k = len(pts); r = .95*big*(1-age*1.6)
-        pts += [at+z*.05+(math.cos(a)*x+math.sin(a)*y)*r*(1 if i % 2 else .55) for i, a in enumerate(np.linspace(0, 2*math.pi, 16, endpoint=False))]; faces.append(tuple(range(k, k+16))); which.append(0)
-    return mesh(pts, faces, [glow("burst", (1, .95, .8), 3, .95)], which)
+def burst(at, age, towards, way, seed, big=1.0):
+    """What a hit looks like: a bright core, a shockwave ring, and streaks that shoot out the far side. age goes from 0 to 1."""
+    rng = np.random.default_rng(seed); unit = lambda v: v/(np.linalg.norm(v)+1e-9); z = unit(towards); way = unit(np.array(way, float)); pts, faces, which = [], [], []
+    grow = 1-(1-age)**3
+    def blade(a, b, w):  # a long thin diamond that faces the camera, thickest near the back
+        s = unit(np.cross(b-a, z))*w; k = len(pts); m = a+(b-a)*.35; pts.extend([a, m+s, b, m-s]); faces.append((k, k+1, k+2, k+3)); which.append(2)
+    x = unit(np.cross(way, [0, 1, .01])); y = np.cross(x, way)
+    for i in range(round(9+7*big)):  # streaks go WITH the hit, they say where the force went
+        a = rng.uniform(0, 2*math.pi); d = unit(way+(math.cos(a)*x+math.sin(a)*y)*rng.uniform(.12, .75)); far = big*rng.uniform(2.6, 6.2)*grow
+        if age < .95: blade(at+d*far*min(.93, age*1.15), at+d*far, big*.15*(1-age)+.015)
+    u = unit(np.cross(z, [0, 1, 0])); v = np.cross(z, u)
+    if age < .42:  # the core: a sharp star for two or three pictures
+        k = len(pts); r = big*(1.75-2.2*age); n = 18; turn = rng.uniform(0, 1)
+        pts.extend([at+z*.3+(math.cos(a+turn)*u+math.sin(a+turn)*v)*r*(rng.uniform(.8, 1.25) if i % 2 else .38) for i, a in enumerate(np.linspace(0, 2*math.pi, n, endpoint=False))]); faces.append(tuple(range(k, k+n))); which.append(0)
+    # the ring stands across the hit, turned a bit to the camera so it can be seen
+    c = unit(way*.8+z*.75); p = unit(np.cross(c, [0, 1, 0])); q = np.cross(c, p); k = len(pts); r = big*(.5+2.7*grow); w = big*.5*(1-age)**1.3; n = 40
+    for a in np.linspace(0, 2*math.pi, n, endpoint=False):
+        e = math.cos(a)*p+math.sin(a)*q; f = w*(.55+.45*math.sin(a*3+seed)); pts.extend([at+e*r, at+e*max(0, r-f)])
+    for i in range(n): faces.append((k+2*i, k+2*i+1, k+(2*i+3) % (2*n), k+(2*i+2) % (2*n))); which.append(1)
+    return mesh(pts, faces, [glow("burst", (1, .95, .8), 3, .95), glow(f"ring{int(age*8)}", (1, .9, .62), 2, .75*(1-age)+.05), glow("streak", (1, .8, .38), 2, .95)], which)
 
 
-def dust(at, age, seed):
+def dust(at, age, seed, n=9, big=1.0):
     """Small blocks that fly up where something heavy lands"""
     rng = np.random.default_rng(seed); out = []
-    for i in range(9):
-        a = 2*math.pi*i/9+rng.uniform(-.3, .3); s = rng.uniform(.14, .36)*(1-age**3); t = age*.55; v = rng.uniform(4, 8)
+    for i in range(n):
+        a = 2*math.pi*i/n+rng.uniform(-.3, .3); s = big*rng.uniform(.14, .36)*(1-age**3); t = age*.55; v = rng.uniform(4, 8)
         o = box((s, s, s), "floor", .02); place(o, quat_to_matrix(euler_to_quat(*(rng.uniform(-400, 400, 3)*t))), np.array([at[0]+math.cos(a)*v*t, max(FLOOR+s/2, FLOOR+.1+rng.uniform(6, 11)*t-22*t*t), at[2]+math.sin(a)*v*t])); out.append(o)
     return out
 
 
-def hurt(target, age, frozen, small=False):
-    """The dummy: stands, then flies. {part: (rotation, position)}"""
-    at = np.array(target["at"], float); push = np.array(target["push"], float); face = quat_to_matrix(euler_to_quat(0, 180, 0))
-    if age is None: body, limb, P = face, 0, at
-    else:
-        t = max(0, age); limb = 1-math.exp(-16*(t+.03)); turn = target.get("turn", 60)
-        P = at + push*t + np.array([0, -34, 0])*t*t/2; P[1] = max(P[1], at[1]-1.9 if abs(turn) > 45 else at[1])
-        if small: limb = .6*math.exp(-9*t); P = at + np.array([0, 0, -.5])*math.exp(-9*t)
-        if frozen: P = at + push*.012 + np.array([.1*(-1)**frozen, 0, 0]); limb = .55
-        body = quat_to_matrix(euler_to_quat(turn*(1-math.exp(-5*t)) if not small else 22*math.exp(-9*t), 0, 0)) @ face
-    out = {"Torso": (body, P)}
-    for n, j, c, r in (("Head", (0, 1, 0), (0, -.5, 0), (-35, 0, 0)), ("Right Arm", (1, .5, 0), (-.5, .5, 0), (80, 0, 35)), ("Left Arm", (-1, .5, 0), (.5, .5, 0), (95, 0, -25)),
-                       ("Right Leg", (1, -1, 0), (.5, 1, 0), (55, 0, 8)), ("Left Leg", (-1, -1, 0), (-.5, 1, 0), (25, 0, -10))):
-        R = body @ quat_to_matrix(euler_to_quat(*(np.array(r, float)*limb))); out[n] = (R, P + body @ np.array(j, float) - R @ np.array(c, float))
+# The dummy's body when it is hit. Body: turn x, y, z and shift y, z. Then head, right arm, left arm, right leg, left leg.
+REACT = {"head": ((-24, 24, 4, -.1, -.35), (34, 30, 0), (48, 0, 22), (-35, 0, -14), (-34, 0, 4), (16, 0, -4)),
+         "side": ((-20, -34, -12, -.15, -.4), (22, -42, -14), (-40, 0, 30), (62, 0, -20), (20, 0, 6), (-38, 0, -5)),
+         "gut": ((50, 0, 0, .1, -.75), (-30, 0, 0), (74, 0, 6), (82, 0, -6), (36, 0, 5), (22, 0, -6)),
+         "launch": ((0, 0, 0, 0, 0), (-38, 0, 0), (104, 0, 38), (118, 0, -30), (72, 0, 10), (38, 0, -12))}
+
+
+def fly(target, t):
+    """Where a launched dummy is after t seconds: (position, turn, seconds since it touched the floor). It bounces once, then skids."""
+    push = np.array(target["push"], float); low = -2.3-target["at"][1]; g = 70; vy = push[1]; flat = lambda t: (1-math.exp(-6.5*t))/6.5
+    down = (vy+math.sqrt(vy*vy-2*g*low))/g; end = -90 if target.get("turn", 60) <= 90 else -450; way = push*[1, 0, 1]
+    if t < down: return way*flat(t)+np.array([0, vy*t-g*t*t/2, 0]), end*(1-(1-t/down)**1.6), None
+    b = t-down; up = .26*abs(vy-g*down); T = 2*up/g
+    return way*flat(t)+np.array([0, low+max(0, up*b-g*b*b/2), 0]), end-14*math.sin(math.pi*min(1, b/T)), b
+
+
+def hurt(target, hits, t, stop):
+    """The dummy at time t, {part: (rotation, position)}. Every hit leaves it hurt and further back. The last one launches it."""
+    at = np.array(target["at"], float); face = quat_to_matrix(euler_to_quat(0, 180, 0)); done = [h for h in hits if h <= t+1e-4]
+    kinds = target.get("react") or ["head", "side"]*len(hits); kinds = [*kinds[:len(hits)-1], "launch"]; pose = np.zeros((6, 5)); P = at.copy(); body = (0, 0, 0)
+    as_pose = lambda k: np.array([list(r)+[0]*(5-len(r)) for r in REACT[k]], float)
+    for i, h in enumerate(done):
+        age = t-h; now = as_pose(kinds[i]); gone = min(1, .5+age*14) if not (stop and h == done[-1]) else .5
+        if i < len(hits)-1:
+            over = 1+.25*math.exp(-20*age)*(age > .03); hold = .5+.5*math.exp(-5*max(0, age-.06))  # snaps, then sags but never stands up straight again
+            pose = pose*(1-gone)+now*gone*(over*hold); P = P+np.array([0, 0, -.42*(1-math.exp(-13*age))])
+        else:
+            pose = pose*(1-gone)+now*gone; move, turn, floor = fly(target, 0 if stop else age); P = P+move; body = (turn, 0, 0)
+            if floor is not None: pose[1:] *= .3+.7*math.exp(-9*floor)  # goes limp
+    if stop: P = P+np.array([.05, .03, .17])*(-1)**stop*(1-.1*stop)  # it shakes in the freeze, the attacker does not
+    (x, y, z, dy, dz), limbs = pose[0], pose[1:, :3]; R0 = quat_to_matrix(euler_to_quat(body[0]+x, y, z)) @ face; P = P+np.array([0, dy, dz]); out = {"Torso": (R0, P)}
+    for (n, j, c), r in zip((("Head", (0, 1, 0), (0, -.5, 0)), ("Right Arm", (1, .5, 0), (-.5, .5, 0)), ("Left Arm", (-1, .5, 0), (.5, .5, 0)), ("Right Leg", (1, -1, 0), (.5, 1, 0)), ("Left Leg", (-1, -1, 0), (-.5, 1, 0))), limbs):
+        R = R0 @ quat_to_matrix(euler_to_quat(*r)); out[n] = (R, P + R0 @ np.array(j, float) - R @ np.array(c, float))
+    sizes = {"Torso": (2, 2, 1), "Head": (1.2, 1.2, 1.2)}
+    low = min((p + corners(sizes.get(n, (1, 2, 1))) @ R.T)[:, 1].min() for n, (R, p) in out.items())-FLOOR
+    if low < 0 or (done and body[0] == 0): out = {n: (R, p-np.array([0, low, 0])) for n, (R, p) in out.items()}
     return out
 
 
@@ -240,30 +271,42 @@ def render(move, times, size, samples, folder, stops=None):
     prop = build_prop(d["prop"]["shape"]) if "prop" in d else None
     hits = [e[0] for e in d.get("events", []) if e[1].startswith("Hit")]; grounds = [e[0] for e in d.get("events", []) if e[1] in ("Land", "Slam")]
     dummy = build_r6("target", "target", "target dark", "target", "target dark") if "target" in d else None
-    normal = {o: o.data.materials[0] for o in bpy.data.objects if dummy and o.parent in dummy.values()}; base = s.camera.location.copy()
+    normal = {o: o.data.materials[0] for o in bpy.data.objects if dummy and o.parent in dummy.values()}; base = s.camera.location.copy(); turned = s.camera.rotation_euler.copy()
+    sun = next(o.data for o in bpy.data.objects if o.type == "LIGHT"); bg = s.world.node_tree.nodes.get("Background")
     out = []
     for i, t in enumerate(times):
         fx = []; stop = stops[i] if stops else 0
         for n, (R, P) in move.world(t).items():
             if n in parts: place(parts[n], R, P)
         if prop: place(prop, *prop_position(move, t))
-        last = max([h for h in hits if h <= t+1e-4], default=None); age = None if last is None else t-last
+        last = max([h for h in hits if h <= t+1e-4], default=None); age = None if last is None else t-last; final = bool(hits) and last == hits[-1]; power = 1 if final else .55
         if (w := swoosh(move, t)): fx.append(w)
+        dark = final and 0 < stop <= 4  # the world goes dim once, on the last hit only
+        sun.energy = 1.1 if dark else 4.6; bg.inputs[1].default_value = .16 if dark else .95
         if dummy:
-            for n, (R, P) in hurt(d["target"] if last == hits[-1] else {"at": d["target"]["at"], "push": [0, 0, 0], "turn": 0}, age, stop, last != hits[-1]).items(): place(dummy[n], R, P)
-            white = stop == 1  # one picture only: no strobing
-            for o, m in normal.items(): o.data.materials[0] = glow("white", (1, .86, .8), .8, .6) if white else m
-            if age is not None and age < .09:
-                at = np.array(d["target"]["at"], float)+np.array([0, .3, .75])
-                if edge(move, last): at = at*.5+np.clip(edge(move, last)[1], at-1.2, at+1.2)*.5
-                see = np.array(TO_BLENDER.T @ np.array(base))-at; at = at+see/np.linalg.norm(see)*1.6
-                fx.append(burst(at, min(.99, (age+stop*.01)/.13), np.array(TO_BLENDER.T @ np.array(base))-at, 3+hits.index(last), 1 if last == hits[-1] else .62))
+            for n, (R, P) in hurt(d["target"], hits, t, stop).items(): place(dummy[n], R, P)
+            white = 0 < stop <= (2 if final else 1)  # once per hit: no strobing
+            for o, m in normal.items(): o.data.materials[0] = glow("white", (1, .9, .82), 1.1, .6) if white else m
+            clock = None if age is None else age+stop*.011+(0 if stop else freeze(final)*.011)  # effects keep moving in the freeze
+            if clock is not None and clock < (.26 if final else .17):
+                back = np.array(d["target"]["at"], float)+np.array([0, .3, .6-.42*hits.index(last)]); at = back
+                if edge(move, last): at = back*.4+np.clip(np.mean(edge(move, last), axis=0), back-1.4, back+1.4)*.6
+                see = np.array(TO_BLENDER.T @ np.array(base))-at; way = np.array(d["target"]["push"], float) if final else np.array([0, .05, -1])
+                fx.append(burst(at+see/np.linalg.norm(see)*1.4, clock/(.26 if final else .17), see, way, 3+hits.index(last), 1.15 if final else .6))
+            if final and not stop:
+                where, _, floor = fly(d["target"], age)
+                if floor is not None and floor < .4: fx += dust(hurt(d["target"], hits, last+age-floor, 0)["Torso"][1], floor/.4, 8, 12, 1.25)
         for g in grounds:
             if 0 <= t-g < .4:
-                e = edge(move, g); at = e[1] if e and d.get("prop") and any(x[1] == "Slam" and x[0] == g for x in d["events"]) else move.world(g)["Torso"][1]
-                fx += dust(at, (t-g)/.4, 5)
-        shake = 0 if age is None or age > .2 else .14*(1-age/.2)
-        s.camera.location = base; s.camera.location.z += shake*math.cos(i*2.6); s.camera.location.x += shake*.6*math.sin(i*2.1)
+                e = edge(move, g); slam = any(x[1] == "Slam" and x[0] == g for x in d["events"]); at = e[1] if e and d.get("prop") and slam else move.world(g)["Torso"][1]
+                fx += dust(at, (t-g)/.4, 5, 16 if slam else 7, 1.5 if slam else .8)
+        # the camera gets pushed the way the hit goes, comes a little closer, and then follows the dummy
+        c = s.camera; c.location = base; c.data.lens = 60
+        if age is not None and dummy:
+            k = power*math.exp(-9*age); wob = math.cos(i*2.4); c.location += Vector(TO_BLENDER @ np.array([0, .16*wob*k, -.45*k])); c.data.lens = 60+7*k
+            if final and not stop:
+                u = min(1, age/.42); u = u*u*(3-2*u); where = fly(d["target"], .6)[0]; c.location += Vector(TO_BLENDER @ np.array([0, 0, where[2]*.5*u])); c.data.lens -= 12*u
+        c.rotation_euler = turned; c.rotation_euler.rotate_axis("Z", 0 if age is None else .02*power*math.exp(-10*age)*math.sin(i*2.1+1))
         f = f"{folder}/{i:03d}.png"; s.render.filepath = f
         bpy.ops.render.render(write_still=True); out.append(f)
         for o in fx:
@@ -288,7 +331,7 @@ def sheet(files, times, path, cols):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__); a.add_argument("move"); a.add_argument("--out", default="previews")
-    a.add_argument("--quick", action="store_true"); a.add_argument("--frames", type=int, default=18)
+    a.add_argument("--quick", action="store_true"); a.add_argument("--frames", type=int, default=18); a.add_argument("--size", type=int, default=360)
     a.add_argument("--yaw", type=float); a.add_argument("--from", dest="a", type=float, default=0); a.add_argument("--to", dest="b", type=float)
     o = a.parse_args(); mv = Move.load(o.move); name = Path(o.move).stem; os.makedirs(o.out, exist_ok=True)
     if o.yaw is not None: mv.data.setdefault("camera", {})["yaw"] = o.yaw
@@ -300,11 +343,13 @@ def main():
             b = o.b or mv.length; ts = [o.a+(b-o.a)*i/(o.frames-1) for i in range(o.frames)]
             sheet(render(mv, ts, 200, 4, tmp), ts, f"{o.out}/{name}.quick.png", 6)
         else:
-            fps = 50; n = round(mv.length*fps); ts = [min(i/fps, mv.length) for i in range(n + (0 if mv.loop else 1))]; stops = [0]*len(ts)
-            # like in a game: everything stands still for a blink when the hit lands
-            for h in [e[0] for e in mv.data.get("events", []) if e[1].startswith("Hit") and "target" in mv.data]:
-                k = next(i for i, t in enumerate(ts) if t >= h-1e-6); ts[k:k+1] = [h]*FREEZE; stops[k:k+1] = list(range(1, FREEZE+1))
-            files = render(mv, ts, 360, 8, tmp, stops)
+            fps = 50; n = round(mv.length*fps); ts = [min(i/fps, mv.length) for i in range(n + (0 if mv.loop else 1))]
+            hits = [e[0] for e in mv.data.get("events", []) if e[1].startswith("Hit") and "target" in mv.data]
+            if hits: ts += [ts[-1]+(i+1)/fps for i in range(max(0, round((hits[-1]+1.0-ts[-1])*fps)))]  # long enough to see it land
+            stops = [0]*len(ts)
+            for h in hits:  # like in a game: everything stands still for a blink when the hit lands
+                k = next(i for i, t in enumerate(ts) if t >= h-1e-6); f = freeze(h == hits[-1]); ts[k:k+1] = [h]*f; stops[k:k+1] = list(range(1, f+1))
+            files = render(mv, ts, o.size, 8 if o.size > 300 else 3, tmp, stops)
             for f in files: title(f, mv.data["name"])
             seq = files if mv.loop else [files[0]]*10+files+[files[-1]]*12
             os.makedirs(tmp+"/g"); [shutil.copy(f, f"{tmp}/g/{i:03d}.png") for i, f in enumerate(seq)]

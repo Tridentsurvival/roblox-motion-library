@@ -38,4 +38,8 @@ MotionPlayer.play(c, move(5)) run(2, function() walk += 0.01 c.joint.Transform =
 -- a loop sends its event every round
 c, hits = character(), 0
 p = MotionPlayer.play(c, move(5, { loop = true }), { onEvent = function() hits += 1 end }) run(3.2) assert(hits == 3, "loop hit " .. hits) p:stop() run(1) assert(loop == nil, "loop leak")
+-- freeze: the move stands still for that long, then goes on and still hits once
+c, hits = character(), 0
+p = MotionPlayer.play(c, move(5), { onEvent = function() hits += 1 p:freeze(0.1) end })
+run(0.52) local t = p.time run(0.08) assert(p.time == t, "it moves in the freeze") run(0.1) assert(p.time > t, "stuck in the freeze") run(1) assert(hits == 1 and not p.isPlaying, "freeze breaks the end")
 print("good")
