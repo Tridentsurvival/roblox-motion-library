@@ -125,6 +125,9 @@ def render(move, times, size, samples, folder):
         if move.data["prop"]["shape"] == "crate":
             box((1.7, 1.4, 1.5), "wood", .08, parent=prop)
             for y in (-.6, .6): box((1.8, .26, 1.6), "glove", .05, (0, y, 0), prop)
+        elif move.data["prop"]["shape"] == "bat":  # points out of the hand, along the arm
+            cylinder(.14, 1.0, "dark", (0, -.2, 0), prop, .04)
+            cylinder(.3, 2.0, "wood", (0, -1.6, 0), prop, .12)
         else:
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.5, segments=32, ring_count=20); b = bpy.context.object
             for f in b.data.polygons: f.use_smooth = True
