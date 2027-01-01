@@ -345,7 +345,7 @@ def main():
         else:
             fps = 50; n = round(mv.length*fps); ts = [min(i/fps, mv.length) for i in range(n + (0 if mv.loop else 1))]
             hits = [e[0] for e in mv.data.get("events", []) if e[1].startswith("Hit") and "target" in mv.data]
-            if hits: ts += [ts[-1]+(i+1)/fps for i in range(max(0, round((hits[-1]+1.0-ts[-1])*fps)))]  # long enough to see it land
+            if hits: ts += [ts[-1]+(i+1)/fps for i in range(max(0, round((hits[-1]+.9-ts[-1])*fps)))]  # long enough to see it land
             stops = [0]*len(ts)
             for h in hits:  # like in a game: everything stands still for a blink when the hit lands
                 k = next(i for i, t in enumerate(ts) if t >= h-1e-6); f = freeze(h == hits[-1]); ts[k:k+1] = [h]*f; stops[k:k+1] = list(range(1, f+1))
