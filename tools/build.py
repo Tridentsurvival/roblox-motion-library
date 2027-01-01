@@ -94,7 +94,7 @@ def main():
     (ROOT/"RobloxMotionLibrary.rbxmx").write_text(file(folder("RobloxMotionLibrary", module("MotionPlayer", player) + folder("Moves", mods) + folder("Animations", seqs))), newline="\n")
     cells = [f'<td align="center" width="33%"><img src="previews/{n}.gif" width="260" alt="{m.data["name"]}"><br><b>{m.data["name"]}</b><br>'
              f'{m.data["about"]}<br><sub>{m.length:g} s, {m.data["rig"]}, by <a href="https://github.com/{m.data["by"]}">{m.data["by"]}</a><br>{labels.get(n, "Draft")}</sub><br>'
-             f'<a href="animations/{n}.rbxmx">Download</a></td>' for n, m in moves]
+             f'<a href="../../releases/latest/download/{n}.rbxmx">Download</a></td>' for n, m in moves]
     rows = ["<tr>" + "".join(cells[i:i+3]) + "</tr>" for i in range(0, len(cells), 3)]
     between(ROOT/"README.md", "moves", "<table>\n" + "\n".join(rows) + "\n</table>")
     who = {}

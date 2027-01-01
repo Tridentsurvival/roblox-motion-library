@@ -4,11 +4,11 @@
 
 <!-- moves -->
 <table>
-<tr><td align="center" width="33%"><img src="previews/heavy_slam.gif" width="260" alt="Heavy Slam"><br><b>Heavy Slam</b><br>Both fists go up, hang for a moment, then smash the ground.<br><sub>1.55 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/heavy_slam.rbxmx">Download</a></td><td align="center" width="33%"><img src="previews/throw.gif" width="260" alt="Throw"><br><b>Throw</b><br>Long wind-up, a step, and the arm whips over the top. Let go of your item on Release.<br><sub>1.3 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/throw.rbxmx">Download</a></td><td align="center" width="33%"><img src="previews/victory.gif" width="260" alt="Victory"><br><b>Victory</b><br>Crouch, jump with both fists up, land and pump twice. For wins, level ups and big rewards.<br><sub>1.9 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="animations/victory.rbxmx">Download</a></td></tr>
+<tr><td align="center" width="33%"><img src="previews/heavy_slam.gif" width="260" alt="Heavy Slam"><br><b>Heavy Slam</b><br>Both fists go up, hang for a moment, then smash the ground.<br><sub>1.55 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="../../releases/latest/download/heavy_slam.rbxmx">Download</a></td><td align="center" width="33%"><img src="previews/throw.gif" width="260" alt="Throw"><br><b>Throw</b><br>Long wind-up, a step, and the arm whips over the top. Let go of your item on Release.<br><sub>1.3 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="../../releases/latest/download/throw.rbxmx">Download</a></td><td align="center" width="33%"><img src="previews/victory.gif" width="260" alt="Victory"><br><b>Victory</b><br>Crouch, jump with both fists up, land and pump twice. For wins, level ups and big rewards.<br><sub>1.9 s, R6, by <a href="https://github.com/Tridentsurvival">Tridentsurvival</a><br>Passed AI check</sub><br><a href="../../releases/latest/download/victory.rbxmx">Download</a></td></tr>
 </table>
 <!-- /moves -->
 
-### [Download everything](../../raw/main/RobloxMotionLibrary.rbxmx) &nbsp; | &nbsp; [Add your move](CONTRIBUTING.md) &nbsp; | &nbsp; [Moves people want](WANTED.md)
+### [Download everything](../../releases/latest/download/RobloxMotionLibrary.rbxmx) &nbsp; | &nbsp; [Add your move](CONTRIBUTING.md) &nbsp; | &nbsp; [Moves people want](WANTED.md)
 
 Why this exists: an uploaded Roblox animation only plays for the person or group that owns it. So we share the movement itself. You upload your own copy, and it works in your game.
 
@@ -16,7 +16,7 @@ Why this exists: an uploaded Roblox animation only plays for the person or group
 
 ## Use a move
 
-1. **[Download the library](../../raw/main/RobloxMotionLibrary.rbxmx)** and drag the file into Roblox Studio.
+1. **[Download the library](../../releases/latest/download/RobloxMotionLibrary.rbxmx)** and drag the file into Roblox Studio.
 2. Put the `RobloxMotionLibrary` folder in `ReplicatedStorage`.
 3. Play a move from a LocalScript:
 
