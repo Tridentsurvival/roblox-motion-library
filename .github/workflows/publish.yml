@@ -36,3 +36,7 @@ jobs:
         run: |
           gh release view library > /dev/null 2>&1 || gh release create library --title "Roblox Motion Library" --notes "Always the newest version. Get RobloxMotionLibrary.rbxmx for everything, or one move on its own." --latest
           gh release upload library RobloxMotionLibrary.rbxmx animations/*.rbxmx --clobber
+          # a move that was taken out should not stay on the download page
+          gh release view library --json assets -q '.assets[].name' | while read -r f; do
+            [ "$f" = RobloxMotionLibrary.rbxmx ] || [ -f "animations/$f" ] || gh release delete-asset library "$f" -y
+          done
