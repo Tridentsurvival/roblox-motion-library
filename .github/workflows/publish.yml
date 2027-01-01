@@ -1,0 +1,31 @@
+name: Update the library
+on:
+  push:
+    branches: [main]
+    paths: ["moves/**", "src/**", "tools/**", "labels.json"]
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+          pip install numpy pillow bpy
+      - run: python tools/check.py
+      - run: python tools/render_changed.py
+      - run: python tools/build.py
+      - name: Save the new files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Update previews, downloads and the front page"
+          git pull --rebase && git push
